@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Igreja Pentecostal Restaurando a União da Família</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Babel para processar JSX no navegador -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Import Map para dependências -->
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.41.0",
+    "react": "https://esm.sh/react@19.2.4",
+    "react-dom/client": "https://esm.sh/react-dom@19.2.4/client",
+    "react/": "https://esm.sh/react@^19.2.4/"
+  }
+}
+</script>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #000;
+      color: #fff;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .orange-gradient {
+      background: linear-gradient(135deg, #000000, #ff6a00);
+    }
+    .text-orange-gradient {
+      background: linear-gradient(90deg, #ff6a00, #ffa94d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .nav-active {
+      color: #fb923c; /* orange-400 */
+    }
+    .nav-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #fb923c;
+      border-radius: 50%;
+      margin-bottom: 4px;
+    }
+    /* Animações */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="orange-gradient min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    import React, { useState, useEffect } from 'react';
+    import ReactDOM from 'react-dom/client';
+    import { GoogleGenAI, Type } from '@google/genai';
+
+    // --- SERVIÇOS DE IA ---
+    const getAiClient = () => new GoogleGenAI({ apiKey: process.env.API_KEY });
+
+    const getDailyWord = async () => {
+      const ai = getAiClient();
+      const response = await ai.models.generateContent({
+        model: "gemini-3-flash-preview",
+        contents: "Gere uma palavra bíblica do dia em Português para uma igreja pentecostal.",
+        config: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              verse: { type: Type.STRING },
+              reference: { type: Type.STRING },
+              reflection: { type: Type.STRING }
+            },
+            required: ["verse", "reference", "reflection"]
+          }
+        }
+      });
+      return JSON.parse(response.text);
+    };
+
+    const generatePrayer = async (name, intention) => {
+      const ai = getAiClient();
+      const response = await ai.models.generateContent({
+        model: "gemini-3-flash-preview",
+        contents: `Como um pastor pentecostal da Igreja Restaurando a União da Família, escreva uma oração fervorosa para ${name} sobre: ${intention}.`,
+        config: {
+          systemInstruction: "Você é um pastor pentecostal encorajador e bíblico.",
+          temperature: 0.8
+        }
+      });
+      return response.text;
+    };
+
+    // --- COMPONENTES ---
+
+    const Navigation = ({ current, set }) => (
+      <nav className="fixed bottom-0 left-0 right-0 bg-black/90 backdrop-blur-md border-t border-orange-500/30 z-50 py-4 px-6">
+        <ul className="flex justify-between items-center max-w-lg mx-auto">
+          {[
+            { id: 'home', label: 'Início', icon: '🏠' },
+            { id: 'guide', label: 'Palavra', icon: '📖' },
+            { id: 'prayer', label: 'Oração', icon: '🙏' },
+            { id: 'schedule', label: 'Agenda', icon: '📅' },
+            { id: 'about', label: 'Sobre', icon: '✨' }
+          ].map(item => (
+            <li key={item.id}>
+              <button 
+                onClick={() => set(item.id)}
+                className={`flex flex-col items-center text-[10px] uppercase tracking-widest font-bold transition-all ${current === item.id ? 'text-orange-400' : 'text-gray-500'}`}
+              >
+                {current === item.id && <div className="nav-dot animate-pulse" />}
+                <span>{item.label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    );
+
+    const Hero = () => (
+      <div className="flex flex-col items-center justify-center py-20 px-6 text-center animate-fade">
+        <div className="w-20 h-20 mb-8 rounded-2xl bg-orange-500 flex items-center justify-center shadow-2xl shadow-orange-500/40 transform rotate-12">
+          <span className="text-4xl text-white transform -rotate-12">🕊️</span>
+        </div>
+        <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight">
+          Restaurando a <br />
+          <span className="text-orange-gradient italic">União da Família</span>
+        </h1>
+        <p className="text-gray-300 max-w-md text-lg font-light mb-10">
+          Um lugar de recomeços, fé e milagres. Venha viver o sobrenatural de Deus conosco.
+        </p>
+        <div className="glass p-5 rounded-2xl inline-flex items-center gap-4 text-left">
+          <span className="text-2xl">📍</span>
+          <div>
+            <p className="text-[10px] text-orange-400 font-bold uppercase tracking-widest">Endereço</p>
+            <p className="text-sm font-medium">AV. Joel Modesto – Morro do Chapéu</p>
+          </div>
+        </div>
+      </div>
+    );
+
+    const DailyGuide = () => {
+      const [data, setData] = useState(null);
+      const [loading, setLoading] = useState(true);
+
+      useEffect(() => {
+        getDailyWord().then(setData).finally(() => setLoading(false));
+      }, []);
+
+      if (loading) return <div className="py-20 text-center animate-pulse text-orange-400">Buscando alimento espiritual...</div>;
+
+      return (
+        <div className="max-w-2xl mx-auto px-6 py-10 animate-fade">
+          <h2 className="text-2xl font-black text-orange-gradient mb-8 text-center uppercase tracking-widest">Palavra do Dia</h2>
+          <div className="glass p-8 rounded-[2.5rem] mb-6 border-l-4 border-l-orange-500">
+            <p className="text-2xl font-light italic mb-4 leading-relaxed">"{data.verse}"</p>
+            <p className="text-orange-400 font-bold">— {data.reference}</p>
+          </div>
+          <div className="bg-black/40 p-8 rounded-[2rem] border border-white/5">
+            <p className="text-gray-300 leading-relaxed">{data.reflection}</p>
+          </div>
+        </div>
+      );
+    };
+
+    const PrayerWall = () => {
+      const [name, setName] = useState('');
+      const [msg, setMsg] = useState('');
+      const [loading, setLoading] = useState(false);
+      const [res, setRes] = useState(null);
+
+      const send = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+          const p = await generatePrayer(name, msg);
+          setRes(p);
+        } catch (e) {
+          setRes("Deus está ouvindo o seu clamor. Estamos em oração.");
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return (
+        <div className="max-w-xl mx-auto px-6 py-10 animate-fade">
+          <div className="text-center mb-10">
+            <h2 className="text-3xl font-black text-orange-gradient mb-2">Intercessão</h2>
+            <p className="text-gray-500 text-sm">Apresente sua causa ao Senhor</p>
+          </div>
+          
+          {!res ? (
+            <form onSubmit={send} className="space-y-4">
+              <input 
+                className="w-full glass rounded-2xl px-6 py-4 outline-none focus:border-orange-500 transition-all"
+                placeholder="Seu Nome"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                required
+              />
+              <textarea 
+                className="w-full glass rounded-2xl px-6 py-4 outline-none focus:border-orange-500 transition-all h-32"
+                placeholder="Pelo que precisamos orar?"
+                value={msg}
+                onChange={e => setMsg(e.target.value)}
+                required
+              />
+              <button 
+                disabled={loading}
+                className="w-full bg-orange-600 hover:bg-orange-500 py-5 rounded-2xl font-black text-white uppercase tracking-widest transition-all shadow-xl shadow-orange-600/20"
+              >
+                {loading ? 'Clamando...' : 'Enviar Pedido'}
+              </button>
+            </form>
+          ) : (
+            <div className="glass p-8 rounded-[2.5rem] border-orange-500/30 animate-fade">
+              <p className="text-orange-400 font-bold mb-4 uppercase text-xs tracking-widest">Oração para {name}:</p>
+              <div className="text-gray-200 italic leading-relaxed mb-6">"{res}"</div>
+              <button onClick={() => setRes(null)} className="text-orange-400 text-sm font-bold underline">Novo Pedido</button>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const Schedule = () => {
+      const items = [
+        { d: 'Terça', h: '19:30', t: 'Culto de Ensino' },
+        { d: 'Quinta', h: '19:30', t: 'Círculo de Oração' },
+        { d: 'Sábado', h: '19:00', t: 'Culto de Jovens' },
+        { d: 'Domingo', h: '18:30', t: 'Culto da Família' }
+      ];
+      return (
+        <div className="max-w-2xl mx-auto px-6 py-10 animate-fade">
+          <h2 className="text-3xl font-black text-center mb-10 text-orange-gradient">Nossa Agenda</h2>
+          <div className="space-y-3">
+            {items.map((i, idx) => (
+              <div key={idx} className="glass p-6 rounded-2xl flex justify-between items-center group hover:bg-white/10 transition-all">
+                <div>
+                  <p className="text-orange-400 font-bold text-xs uppercase">{i.d}</p>
+                  <p className="text-xl font-bold">{i.t}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-2xl font-black italic">{i.h}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    };
+
+    const About = () => (
+      <div className="max-w-2xl mx-auto px-6 py-10 animate-fade space-y-12 mb-20">
+        <div className="text-center">
+          <h2 className="text-3xl font-black text-orange-gradient mb-8">Nossa Liderança</h2>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="glass p-6 rounded-3xl">
+              <p className="text-2xl mb-2">🕊️</p>
+              <p className="font-black text-white leading-tight">Livia Cardoso</p>
+              <p className="text-xs text-orange-400 font-bold uppercase">Pastora Presidente</p>
+            </div>
+            <div className="glass p-6 rounded-3xl">
+              <p className="text-2xl mb-2">🛡️</p>
+              <p className="font-black text-white leading-tight">Flavio Silva</p>
+              <p className="text-xs text-orange-400 font-bold uppercase">Vice-Presidente</p>
+            </div>
+          </div>
+        </div>
+        <div className="glass p-8 rounded-[2.5rem] bg-orange-950/10 border-orange-500/20">
+          <h3 className="font-black mb-4 uppercase tracking-widest text-orange-400">Nossa Missão</h3>
+          <p className="text-gray-300 leading-relaxed font-light">
+            Trabalhar incessantemente na restauração espiritual e emocional das famílias, crendo que um lar firmado na rocha que é Cristo pode superar qualquer desafio.
+          </p>
+        </div>
+      </div>
+    );
+
+    const App = () => {
+      const [tab, setTab] = useState('home');
+
+      return (
+        <div className="pb-32">
+          <header className="p-6 flex justify-between items-center max-w-4xl mx-auto">
+            <div className="flex items-center gap-2" onClick={() => setTab('home')}>
+              <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center font-black text-white">R</div>
+              <span className="font-black uppercase tracking-tighter text-xs">Igreja Restaurando</span>
+            </div>
+            <button 
+              onClick={() => setTab('prayer')}
+              className="bg-orange-500/10 border border-orange-500/30 px-4 py-2 rounded-full text-[10px] font-bold text-orange-400 uppercase tracking-widest"
+            >
+              Pedir Oração
+            </button>
+          </header>
+
+          <main>
+            {tab === 'home' && <Hero />}
+            {tab === 'guide' && <DailyGuide />}
+            {tab === 'prayer' && <PrayerWall />}
+            {tab === 'schedule' && <Schedule />}
+            {tab === 'about' && <About />}
+          </main>
+
+          <footer className="text-center text-[10px] text-gray-600 uppercase tracking-[0.3em] mt-10">
+            © 2026 Restaurando a União da Família
+          </footer>
+
+          <Navigation current={tab} set={setTab} />
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
